@@ -1,4 +1,5 @@
 import HttpStatusCodes from './utils/HttpStatusCodes.js';
+import { mapByProperty } from './utils/Utils.js';
 
 const TAG = 'Controller';
 
@@ -17,6 +18,36 @@ class Controller {
 		this.validateCreate = this.validateCreate.bind(this);
 		this.validateUpdate = this.validateUpdate.bind(this);
 		this.validateDelete = this.validateDelete.bind(this);
+	}
+
+	async find(req, res, next) {
+		try {
+			const records = await this.repository
+				.tenant(req.tenant)
+				.find(req.query.sort, req.query.from, req.query.to, req.query.day, req.query.user, req.query.deleted === 'true', req.query.fields);
+
+			if (req.query.by) {
+				const recordMap = records.reduce(mapByProperty(req.query.by), {});
+				res.status(HttpStatusCodes.OK).json(recordMap);
+			} else {
+				res.status(HttpStatusCodes.OK).json(records);
+			}
+		} catch (err) {
+			next(err);
+		}
+	}
+
+	async get(req, res, next) {
+		try {
+			const record = await this.repository.tenant(req.tenant).findById(req.params.id, req.query.fields);
+			if (record) {
+				res.status(HttpStatusCodes.OK).json(record);
+			} else {
+				res.status(HttpStatusCodes.NotFound).end();
+			}
+		} catch (err) {
+			next(err);
+		}
 	}
 
 	async create(req, res, next) {
