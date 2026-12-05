@@ -1,0 +1,6 @@
+{
+  "devDependencies": {
+    "jshint": "^2.13.6",
+    "prettier": "^3.10.2"
+  }
+}
